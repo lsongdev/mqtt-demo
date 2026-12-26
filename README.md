@@ -11,7 +11,7 @@ A no-build, responsive MQTT-over-WebSocket client with a local message console, 
 
 A broker must expose a WebSocket listener and allow your client to connect. HTTPS pages require wss://. Only connect to brokers you are authorized to use; public test brokers are shared and not private. Credentials and broker URL query parameters are kept in memory only; saved presets and non-secret connection settings use browser localStorage. Message history is in memory and capped at 500 entries.
 
-The pinned MQTT.js browser ESM distribution is shared at [scripts/mqtt/mqtt.js](https://lsong.org/scripts/mqtt/mqtt.js). The deployed app and shared scripts must be served on the same origin. For local testing, serve both directories at /mqtt-demo/ and /scripts/ under a common HTTP root. No app build or transpiler is required. Bump the cache version in sw.js when deploying changes.
+The pinned MQTT.js browser ESM distribution is shared at [scripts/mqtt/mqtt.js](https://lsong.org/scripts/mqtt/mqtt.js). The deployed app and shared scripts must be served on the same origin. For local testing, serve both directories at /mqtt-demo/ and /scripts/ under a common HTTP root. No app build or transpiler is required. Deploy CSS/JS with new release-specific filenames (app-v3.css and app-v3.js here), update the HTML release marker and service-worker cache manifest together. The worker validates the shell version before activation, uses fresh navigation responses with a verified offline fallback, and replaces the previous cache on activation. The unversioned index.css/index.js are compatibility imports, not primary app assets.
 
 ## Development checks
 

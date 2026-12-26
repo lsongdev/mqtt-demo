@@ -2,6 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
+  <meta name="mqtt-app-version" content="3">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="description" content="A lightweight MQTT WebSocket client for publishing and subscribing to messages.">
   <meta name="theme-color" content="#f5f7fa">
@@ -12,12 +13,12 @@
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icon-192.png">
   <link rel="manifest" href="manifest.json">
-  <link rel="stylesheet" href="index.css">
-  <script type="module" src="index.js"></script>
+  <link rel="stylesheet" href="app-v3.css">
+  <script type="module" src="app-v3.js"></script>
 </head>
 <body>
   <header class="app-header">
-    <div class="brand"><img src="icon.svg" alt=""><div><h1>MQTT<span> / Client</span></h1><p>Publish &amp; subscribe</p></div></div>
+    <div class="brand"><img src="icon.svg" width="40" height="40" alt=""><div><h1>MQTT<span> / Client</span></h1><p>Publish &amp; subscribe</p></div></div>
     <div class="header-actions">
       <span id="status" class="status" data-state="offline" role="status"><i></i><span>Disconnected</span></span>
       <button id="install" class="button" type="button" hidden>Install</button>
@@ -95,5 +96,11 @@
       <div class="row"><button type="submit" class="button primary grow">Save preset</button></div>
     </form>
   </dialog>
+  <script>
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js?v=3", { updateViaCache: "none" })
+        .then(reg => reg.update()).catch(console.warn);
+    }
+  </script>
 </body>
 </html>

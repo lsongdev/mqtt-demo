@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "test": "node tests/smoke.mjs"
+    "test": "node tests/smoke.mjs && node tests/upgrade.mjs"
   },
   "devDependencies": {
     "playwright": "1.62.1"

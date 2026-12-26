@@ -20,7 +20,7 @@ const port = listener.address().port;
 await new Promise(resolve=>listener.close(resolve));
 const config = join(tmp,'mosquitto.conf');
 await writeFile(config,`listener ${port} 127.0.0.1\nprotocol websockets\nallow_anonymous true\npersistence false\n`);
-const assets = new Set(['index.html','index.css','index.js','manifest.json','icon.svg','icon-192.png','icon-512.png','sw.js']);
+const assets = new Set(['index.html','index.css','index.js','app-v3.css','app-v3.js','manifest.json','icon.svg','icon-192.png','icon-512.png','sw.js']);
 const types = {'.html':'text/html','.css':'text/css','.js':'text/javascript','.json':'application/json','.svg':'image/svg+xml','.png':'image/png'};
 const server = createServer(async(req,res)=>{
   const path = new URL(req.url,'http://localhost').pathname;
@@ -55,6 +55,8 @@ try {
   const count=async(id,value)=>page.waitForFunction(([id,value])=>document.getElementById(id).textContent===String(value),[id,value]);
   await page.goto(url);
   await page.waitForFunction(()=>navigator.serviceWorker.controller);
+  assert.equal(await page.locator('.brand img').evaluate(el=>el.getBoundingClientRect().width),40);
+  assert.equal(await page.locator('.workspace').evaluate(el=>getComputedStyle(el).display),'grid');
   await page.locator('#server').fill(`ws://127.0.0.1:${port}/mqtt`);
   await page.locator('#connect').click();
   await page.waitForSelector('#status[data-state=online]');
@@ -110,7 +112,7 @@ try {
     await page.setViewportSize({width,height:844});
     await delay(100);
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width);
-    if(width<=700) {await page.locator('[data-tab=messages]').click(); await page.locator('#publish').waitFor(); await page.locator('[data-tab=workspace]').click(); await page.locator('#connect').waitFor();}
+    if(width<=700) {assert.equal(await page.locator('.brand img').evaluate(el=>el.getBoundingClientRect().width),34); assert.equal(await page.locator('.workspace').evaluate(el=>getComputedStyle(el).display),'flex'); assert.equal(await page.locator('.traffic').isVisible(),false); await page.locator('[data-tab=messages]').click(); await page.locator('#publish').waitFor(); await page.locator('[data-tab=workspace]').click(); await page.locator('#connect').waitFor();}
   }
   await context.setOffline(true);
   await page.reload(); await page.waitForSelector('#connect');
