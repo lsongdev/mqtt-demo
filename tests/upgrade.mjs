@@ -25,6 +25,7 @@ self.addEventListener('fetch', e=>{
 });`;
 let mode = 'legacy-http';
 let staleNavigation = false;
+let newerNavigation = false;
 const assets = new Set(['app-v3.css','app-v3.js','manifest.json','icon.svg','icon-192.png','icon-512.png','sw.js']);
 const types = {'.html':'text/html','.css':'text/css','.js':'text/javascript','.json':'application/json','.svg':'image/svg+xml','.png':'image/png'};
 const server = createServer(async(req,res)=>{
@@ -33,7 +34,7 @@ const server = createServer(async(req,res)=>{
   const name = path === '/mqtt-demo/' ? 'index.html' : path.replace(/^\/mqtt-demo\//,'');
   if (name === 'index.html') {
     const old = mode !== 'modern' || (staleNavigation && !url.searchParams.has('v'));
-    const html = mode === 'legacy-http' ? stale.replace(/<script>\s*if \("serviceWorker"[\s\S]*?<\/script>/,'') : old ? stale : modern;
+    const html = mode === 'legacy-http' ? stale.replace(/<script>\s*if \("serviceWorker"[\s\S]*?<\/script>/,'') : old ? stale : newerNavigation && !url.searchParams.has("v") ? modern.replace('content="3"','content="4"') : modern;
     res.writeHead(200,{'Content-Type':'text/html','Cache-Control':'no-store'}).end(html); return;
   }
   if (name === 'index.css' || name === 'index.js') {
@@ -81,7 +82,11 @@ try {
   await installed.waitForFunction(()=>navigator.serviceWorker.controller && navigator.serviceWorker.controller !== window.previousController);
   await installed.waitForFunction(async()=> (await caches.keys()).includes('mqtt-client-v3') && !(await caches.keys()).includes('mqtt-client-v2'));
   console.log('old SW updated, reload'); await installed.reload(); await assertLayout(installed,390); await assertLayout(installed,1280);
+  staleNavigation = false; newerNavigation = true;
+  await installed.reload();
+  assert.equal(await installed.locator('meta[name="mqtt-app-version"]').getAttribute("content"),"4");
   await existing.setOffline(true); await installed.reload(); await assertLayout(installed,390);
+  assert.equal(await installed.locator('meta[name="mqtt-app-version"]').getAttribute("content"),"3");
   await existing.close();
   console.log('PASS: real browser stale HTTP CSS/JS + previous v2 service-worker cache upgrade, desktop/mobile layout, stale CDN navigation, offline recovery');
 } finally {

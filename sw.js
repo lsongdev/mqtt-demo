@@ -7,14 +7,16 @@ const ASSETS = [
   './app-v3.css', './app-v3.js', './manifest.json', './icon.svg',
   './icon-192.png', './icon-512.png', '/scripts/mqtt/mqtt.js?v=5.18.1'
 ].map(absolute);
-const isCurrentShell = response => response.clone().text().then(html =>
-  html.includes(`name="mqtt-app-version" content="${VERSION}"`));
+const shellVersion = async response => {
+  const html = await response.clone().text();
+  return Number(html.match(/name="mqtt-app-version" content="(\d+)"/)?.[1] || 0);
+};
 
 self.addEventListener('install', event => {
   event.waitUntil((async () => {
     const shell = await fetch(VERSIONED_SHELL, { cache: 'reload' });
     // Never activate a cache with a different release's HTML during CDN rollout.
-    if (!shell.ok || !await isCurrentShell(shell)) throw Error('App shell version mismatch');
+    if (!shell.ok || await shellVersion(shell) !== Number(VERSION)) throw Error('App shell version mismatch');
     const cache = await caches.open(CACHE);
     await cache.addAll(ASSETS.map(url => new Request(url, { cache: 'reload' })));
     await cache.put(SHELL, shell);
@@ -41,9 +43,12 @@ self.addEventListener('fetch', event => {
       try {
         // Prefer a fresh shell; old cached versions must never pin a user indefinitely.
         const response = await fetch(event.request, { cache: 'no-store' });
-        if (response.ok && await isCurrentShell(response)) {
-          await cache.put(SHELL, response.clone());
-          return response;
+        if (response.ok) {
+          const version = await shellVersion(response);
+          if (version === Number(VERSION)) await cache.put(SHELL, response.clone());
+          // Newer HTML can load its own versioned assets and register its new
+          // worker. Keep this release's verified offline shell until then.
+          if (version >= Number(VERSION)) return response;
         }
         // The CDN may temporarily return an older version of the page.
         // Fall back to the complete shell that was verified at install time.
