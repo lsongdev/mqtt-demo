@@ -1,5 +1,5 @@
-const CACHE = 'mqtt-client-v1';
-const ASSETS = ['./','./index.html','./index.css','./index.js','./manifest.json','./icon.svg','./icon-192.png','./icon-512.png','/scripts/mqtt/mqtt.js'].map(path => new URL(path,self.registration.scope).href);
+const CACHE = 'mqtt-client-v2';
+const ASSETS = ['./','./index.html','./index.css','./index.js','./manifest.json','./icon.svg','./icon-192.png','./icon-512.png','/scripts/mqtt/mqtt.js?v=5.18.1'].map(path => new URL(path,self.registration.scope).href);
 self.addEventListener('install', event => {
   event.waitUntil(caches.open(CACHE).then(cache => cache.addAll(ASSETS)));
 });

@@ -1,4 +1,4 @@
-import { connect as mqttConnect } from '/scripts/mqtt/mqtt.js';
+import { connect as mqttConnect } from '/scripts/mqtt/mqtt.js?v=5.18.1';
 
 const $ = (id) => document.getElementById(id);
 const workspace = document.querySelector('.workspace');
